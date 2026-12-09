@@ -22,8 +22,11 @@ enters the repository.
 
 | Component     | Folder                                     | Responsibility                                                             |
 | ------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
-| Web app       | `src/app/`                                 | Pages, layouts and, later, server actions                                  |
-| Environment   | `src/lib/env.ts`, `src/instrumentation.ts` | Validates `APP_ENV` before the server starts                               |
+| Web app       | `src/app/`                                 | Pages, layouts and the sign-in server actions (`src/app/entrar/`)          |
+| Environment   | `src/lib/env.ts`, `src/instrumentation.ts` | Validates `APP_ENV` and the Supabase URL and key before the server starts  |
+| Proxy         | `src/proxy.ts`, `src/lib/auth/`            | Refreshes the session and sends each request to its sign-in step           |
+| API reference | `openapi.yaml`, `src/app/api/`             | Contract of the route handlers, served to the owner only                   |
+| Scripts       | `scripts/`                                 | `supabase:keys` (local keys) and `owner:create` (the owner account)        |
 | Local gateway | `supabase/docker/gateway.conf`             | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API |
 | Database init | `supabase/docker/*.sql`                    | Supabase roles and JWT settings for the local Postgres                     |
 
@@ -58,11 +61,24 @@ USD or COP with the TRM of the day) arrives with its own pull request.
 
 ## Security
 
-- Sign-up is disabled in Auth; accounts are created by the owner only.
+- Sign-up is disabled in Auth; the owner account is created with
+  `pnpm owner:create` and carries `app_metadata.role = 'owner'`, which only
+  the service role can set.
+- Sign-in is a password, then a code from an authenticator app (TOTP),
+  enrolled on the first sign-in. `src/lib/auth/access.ts` decides the step:
+  signed out (`/entrar`), no app yet (`/entrar/autenticador`), app enrolled
+  (`/entrar/codigo`), both factors (`aal2`, the rest of the app). Any account
+  but the owner's counts as signed out.
+- The proxy validates the user against Auth on every request (`getUser`),
+  never trusting the cookie alone. Failures answer one generic sentence, so
+  nothing tells whether an email has an account.
+- The API reference (`/api/openapi.json`, `/api/docs`) answers `404` to
+  anyone but the owner with both factors; Swagger UI is served from the app,
+  never a CDN. `tests/openapi.test.ts` fails when `openapi.yaml` and the
+  route handlers differ.
 - Secrets never live in the repository: locally in `.env.local`, in stg and
   prod in Vercel.
-- Every route is private once authentication lands; the pages carry
-  `noindex`.
+- Every page is private; the pages carry `noindex`.
 
 ## Decisions
 

@@ -37,7 +37,12 @@ export async function proxy(request: NextRequest) {
   const access = routeAccess(request.nextUrl.pathname, step);
   if (access.action === 'next') return response;
 
-  const redirect = NextResponse.redirect(new URL(access.to, request.url));
+  // Redirect on the host the browser used (next dev would put its own bind
+  // address), so the session cookies follow the redirect.
+  const host = request.headers.get('host') ?? request.nextUrl.host;
+  const redirect = NextResponse.redirect(
+    new URL(access.to, `${request.nextUrl.protocol}//${host}`),
+  );
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   return redirect;
 }
