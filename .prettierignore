@@ -1,0 +1,7 @@
+# Byte-for-byte copies of lumina-w/engineering-standards files.
+.agents/agent-standard.md
+.claude/shared-git-flow.md
+pnpm-lock.yaml
+.next/
+coverage/
+next-env.d.ts

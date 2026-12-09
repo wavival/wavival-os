@@ -1,0 +1,25 @@
+name: Docs
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-docs-check.yml):
+# every Markdown file with two or more ## sections has a current table of
+# contents (Documentation Standard). The byte-for-byte copies of
+# engineering-standards files are skipped. This personal repo has no entry in
+# rules/repo-metadata.json, so the repository check is off.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v2.1.0
+    with:
+      runner-label: ubuntu-latest
+      exclude: '^(\.agents/agent-standard\.md|\.claude/shared-git-flow\.md)$'
+      check-repository: false

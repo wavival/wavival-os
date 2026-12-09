@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+.lumina
+node_modules
+.next
+cache
+coverage
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+supabase/data

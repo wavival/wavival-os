@@ -1,0 +1,26 @@
+name: Security
+
+# Thin caller. Logic in lumina-w/engineering-standards
+# (shared-security-audit-node.yml): pnpm audit of pnpm-lock.yaml, with nothing
+# installed (install-command 'true').
+on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+    branches: [main, stg, dev]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v2.1.0
+    with:
+      runner-label: ubuntu-latest
+      package-manager: pnpm
+      node-version-file: .nvmrc
+      install-command: 'true'
+      timeout-minutes: 10
