@@ -20,7 +20,7 @@ jobs:
       - name: Read the Node version
         run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
       - name: Build the dev image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           build-args: NODE_VERSION=${{ env.NODE_VERSION }}
@@ -41,7 +41,7 @@ jobs:
             pnpm run build
           '
       - name: Build the runtime image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           build-args: NODE_VERSION=${{ env.NODE_VERSION }}
