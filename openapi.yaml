@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: Wavival OS
+  description: >-
+    Route handlers of Wavival OS. Pages and server actions are not part of
+    this API. Every route here answers 404 to anyone but the owner signed in
+    with both factors.
+  # Replaced at build with the release version (API Reference Standard).
+  version: 0.0.0-placeholder
+servers:
+  - url: /
+components:
+  securitySchemes:
+    ownerSession:
+      type: apiKey
+      in: cookie
+      name: sb-auth-token
+      description: >-
+        Supabase session cookie of the owner (sb-<project-ref>-auth-token,
+        split in numbered chunks when long), with the authenticator code
+        verified (assurance level aal2).
+  responses:
+    NotFound:
+      description: Not the owner with both factors, or the resource does not exist.
+      content:
+        text/plain:
+          schema:
+            type: string
+            const: Not Found
+security:
+  - ownerSession: []
+paths:
+  /api/openapi.json:
+    get:
+      operationId: getOpenApiDocument
+      summary: This OpenAPI document as JSON
+      responses:
+        '200':
+          description: The document, with the release version in info.version.
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/docs:
+    get:
+      operationId: getApiDocs
+      summary: Swagger UI over this document
+      responses:
+        '200':
+          description: The Swagger UI page.
+          content:
+            text/html:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/docs/{asset}:
+    get:
+      operationId: getApiDocsAsset
+      summary: A Swagger UI file
+      parameters:
+        - name: asset
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [swagger-ui.css, swagger-ui-bundle.js, swagger-initializer.js]
+      responses:
+        '200':
+          description: The file.
+          content:
+            text/css:
+              schema:
+                type: string
+            text/javascript:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'

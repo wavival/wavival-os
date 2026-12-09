@@ -7,8 +7,7 @@ in git and the pull requests.
 
 | Item                          | What is missing                                                                           | Depends on                                |
 | ----------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Authentication                | Owner account, password plus TOTP, private routes, OpenAPI reference with admin-only docs | This scaffold                             |
-| Prospect management           | Prospect list with filters, create and edit, stage changes                                | Authentication, schema                    |
+| Prospect management           | Prospect list with filters, create and edit, stage changes                                | None                            |
 | Contact history               | Timeline of contacts and follow-ups, next follow-up date                                  | Prospect management                       |
 | Looms, meetings and proposals | Records tied to the prospect, with their statuses                                         | Prospect management                       |
 | Collaborations                | Closed collaborations, their launches, phases and revenues                                | Looms, meetings and proposals             |
