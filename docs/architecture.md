@@ -20,12 +20,14 @@ enters the repository.
 
 ## Components
 
-| Component     | Folder                                     | Responsibility                                                             |
-| ------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
-| Web app       | `src/app/`                                 | Pages, layouts and, later, server actions                                  |
-| Environment   | `src/lib/env.ts`, `src/instrumentation.ts` | Validates `APP_ENV` before the server starts                               |
-| Local gateway | `supabase/docker/gateway.conf`             | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API |
-| Database init | `supabase/docker/*.sql`                    | Supabase roles and JWT settings for the local Postgres                     |
+| Component     | Folder                                        | Responsibility                                                             |
+| ------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Web app       | `src/app/`                                    | Pages, layouts and, later, server actions                                  |
+| Environment   | `src/lib/env.ts`, `src/instrumentation.ts`    | Validates `APP_ENV` before the server starts                               |
+| Local gateway | `supabase/docker/gateway.conf`                | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API |
+| Database init | `supabase/docker/*.sql`                       | Supabase roles and JWT settings for the local Postgres                     |
+| Migrations    | `supabase/migrations/`, `scripts/migrate.mjs` | The `crm` schema and its row level security, applied by `pnpm db:migrate`  |
+| Domain        | `src/lib/crm/domain.ts`                       | Spanish labels of the CRM stages, phases and statuses                      |
 
 ## Data flow
 
@@ -52,9 +54,19 @@ flowchart LR
 ## Data and storage
 
 Postgres holds everything. Locally its data lives in the `db-data` Compose
-volume, deleted by `docker compose down -v`. The schema (prospects in their
-own tables, follow-ups, creators, launches and their five phases, amounts in
-USD or COP with the TRM of the day) arrives with its own pull request.
+volume, deleted by `docker compose down -v`.
+
+The CRM lives in the `crm` schema, created by `supabase/migrations/`:
+creators with their channels, subniches and stage history, contacts, Looms,
+meetings, proposals, collaborations, launches and revenues. The stages,
+phases and rules are in [docs/domain.md](/docs/domain.md). PostgREST exposes
+`crm` next to `public` (`PGRST_DB_SCHEMAS` locally, the exposed schemas of the
+hosted project).
+
+`pnpm db:migrate` (`scripts/migrate.mjs`) applies the pending migrations to
+`DATABASE_URL`, each in a transaction, and records them in
+`supabase_migrations.schema_migrations`, the Supabase CLI history table.
+Compose sets `DATABASE_URL` to the local database; CD uses the project's.
 
 ## Security
 

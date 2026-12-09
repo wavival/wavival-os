@@ -54,6 +54,7 @@ root. This table is the only place they are written; the README links here.
 | Format                             | `pnpm format:check` (fix with `pnpm format`)                                        |
 | Build                              | `pnpm build`                                                                        |
 | Run locally                        | `pnpm dev` (started by `docker compose up`, at `http://app.wavival.localhost:3001`) |
+| Apply database migrations          | `pnpm db:migrate` (pending files of `supabase/migrations/`, to `DATABASE_URL`)      |
 | Stop and wipe the local data       | `docker compose --env-file .env.local down -v`                                      |
 | Tables of contents                 | `python3 <engineering-standards>/scripts/docs_toc.py --fix`                         |
 
@@ -65,8 +66,9 @@ start without a known value.
 | Folder                   | What lives there                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
 | `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                        |
-| `src/lib/`               | Server and shared code: `env.ts` validates the environment                                  |
+| `src/lib/`               | Server and shared code: `env.ts` validates the environment, `crm/domain.ts` the CRM labels  |
 | `src/instrumentation.ts` | Startup hook: validates the environment before serving                                      |
+| `supabase/migrations/`   | SQL migrations of the `crm` schema ([docs/domain.md](/docs/domain.md))                      |
 | `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1` |
 | `tests/`                 | Vitest suites (jsdom)                                                                       |
 | `.github/workflows/`     | Callers of the shared engineering-standards workflows                                       |
@@ -89,8 +91,10 @@ Details in [docs/architecture.md](/docs/architecture.md).
 
 ## Testing
 
-Vitest with jsdom and Testing Library, in `tests/`. Nothing needs the
-database yet. Run one file with `pnpm test tests/env.test.ts`.
+Vitest with jsdom and Testing Library, in `tests/`. No test needs the
+Compose database: `tests/schema.test.ts` applies every migration to an
+in-process Postgres (PGlite) and checks the triggers and the owner-only
+access. Run one file with `pnpm test tests/env.test.ts`.
 
 ## Constraints
 
