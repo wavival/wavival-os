@@ -1,0 +1,32 @@
+name: CodeQL
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-codeql.yml).
+# Static analysis (SAST) of the TypeScript and workflow code; results appear
+# under Security > Code scanning. It also runs weekly so new queries reach code
+# that has not changed. Informational: a finding does not block the PR.
+on:
+  push:
+    branches: [dev, stg, main]
+  pull_request:
+    branches: [dev, stg, main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  analyze:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v2.1.0
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      language: ${{ matrix.language }}
+      blocking: false

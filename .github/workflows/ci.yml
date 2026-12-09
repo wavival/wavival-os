@@ -1,0 +1,31 @@
+name: CI
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-gitleaks.yml) and
+# the local product-ci.yml exposing ci / gate.
+on:
+  pull_request:
+    branches: [main, stg, dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A personal account needs no GITLEAKS_LICENSE (gitleaks-action asks for one
+  # only in organization repos).
+  gitleaks:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v2.1.0
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: ubuntu-latest
+
+  ci:
+    uses: ./.github/workflows/product-ci.yml
+    permissions:
+      contents: read

@@ -1,0 +1,6 @@
+# pnpm settings (a single package, not a monorepo).
+allowBuilds:
+  '@tailwindcss/oxide': true
+  sharp: true
+minimumReleaseAgeExclude:
+  - '@lumina-w/w-ui@3.9.2'

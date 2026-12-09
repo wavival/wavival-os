@@ -1,0 +1,81 @@
+name: Product CI
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # Container dependencies standard: nothing Node installs on the runner. The
+  # checks run in the `dev` stage of Dockerfile, built from the shared BuildKit
+  # cache, so only a lockfile change reinstalls dependencies.
+  checks:
+    name: Format, lint, typecheck, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: wavival-os-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-dev
+          cache-to: type=gha,mode=max,scope=ci-dev
+      - name: Checks in the dev image
+        run: |
+          docker run --rm -e APP_ENV=local -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules \
+            "wavival-os-dev:${{ github.sha }}" sh -euc '
+            pnpm run format:check
+            pnpm run lint
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+          '
+      - name: Build the runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          load: true
+          push: false
+          tags: wavival-os-runtime:${{ github.sha }}
+          cache-from: |
+            type=gha,scope=ci-dev
+            type=gha,scope=cd-runtime
+      - name: Check the runtime image
+        run: |
+          set -euo pipefail
+          image="wavival-os-runtime:${{ github.sha }}"
+          uid="$(docker run --rm --entrypoint id "$image" -u)"
+          [ "$uid" != 0 ] || { echo "::error::the runtime image runs as root"; exit 1; }
+          docker inspect --format '{{json .Config.Healthcheck}}' "$image" | grep -q CMD \
+            || { echo "::error::the runtime image has no HEALTHCHECK"; exit 1; }
+          docker run -d --name runtime -e APP_ENV=prod "$image"
+          for _ in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' runtime)"
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker logs runtime
+          [ "$status" = healthy ] || { echo "::error::the runtime container is $status"; exit 1; }
+
+  gate:
+    name: gate
+    needs: [checks]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Require all quality checks
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

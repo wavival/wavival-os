@@ -1,0 +1,20 @@
+node_modules/
+.next/
+/cache/
+coverage/
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# engineering-standards release fetched for the hooks
+.lumina/
+# Layer 2 hook symlinks, created per clone by engineering-standards setup.sh
+.claude/hooks/guard_protected_commit.sh
+.claude/hooks/guard_branch_scoped_git.sh
+.claude/hooks/guard_merge_confirmation.sh
+
+# Task worktrees (agent standard)
+.agents/worktrees/

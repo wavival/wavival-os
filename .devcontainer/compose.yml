@@ -1,0 +1,7 @@
+# Dev container entry point: the repository's compose.yml in `local`, with
+# every value from the repository's .env.local (environment standard).
+name: wavival-app
+
+include:
+  - path: ../compose.yml # allow-parent-path: Compose resolves include paths from this file, which must live in .devcontainer
+    env_file: ../.env.local # allow-parent-path: the env file lives at the repository root, outside .devcontainer

@@ -1,0 +1,18 @@
+name: Auto-merge into dev
+
+# Thin caller. Logic in lumina-w/engineering-standards (automerge-dev.yml).
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  enable:
+    uses: lumina-w/engineering-standards/.github/workflows/automerge-dev.yml@v2.1.0
+    # Passed by name: `secrets: inherit` only reaches reusable workflows of the
+    # same organization, and this repo lives in a personal account.
+    secrets:
+      AUTOMERGE_APP_PRIVATE_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+    with:
+      runner-label: ubuntu-latest

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v2.1.0"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Node base image digest. Its tag comes from the NODE_VERSION build argument (.nvmrc), which Renovate cannot read here, so the tag below must follow .nvmrc; the image build fails when they differ",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "FROM node:\\$\\{NODE_VERSION\\}-bookworm-slim@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "depNameTemplate": "node",
+      "currentValueTemplate": "24-bookworm-slim",
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
