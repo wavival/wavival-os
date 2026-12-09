@@ -1,5 +1,7 @@
 # pnpm settings (a single package, not a monorepo).
 allowBuilds:
+  # swagger-ui-dist's usage telemetry: never run.
+  '@scarf/scarf': false
   '@tailwindcss/oxide': true
   sharp: true
 minimumReleaseAgeExclude:

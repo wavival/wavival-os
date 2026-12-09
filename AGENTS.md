@@ -54,6 +54,8 @@ root. This table is the only place they are written; the README links here.
 | Format                             | `pnpm format:check` (fix with `pnpm format`)                                        |
 | Build                              | `pnpm build`                                                                        |
 | Run locally                        | `pnpm dev` (started by `docker compose up`, at `http://app.wavival.localhost:3001`) |
+| Local Supabase keys                | `pnpm supabase:keys` (prints the anon and service role keys for the env file)       |
+| Create the owner account           | `pnpm owner:create` (asks for the password; the app is enrolled on first sign-in)   |
 | Stop and wipe the local data       | `docker compose --env-file .env.local down -v`                                      |
 | Tables of contents                 | `python3 <engineering-standards>/scripts/docs_toc.py --fix`                         |
 
@@ -65,7 +67,10 @@ start without a known value.
 | Folder                   | What lives there                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
 | `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                        |
-| `src/lib/`               | Server and shared code: `env.ts` validates the environment                                  |
+| `src/lib/`               | Server and shared code: `env.ts` validates the environment, `auth/` the sign-in steps       |
+| `src/proxy.ts`           | Runs before every page: refreshes the session and sends it to its sign-in step              |
+| `openapi.yaml`           | Contract of the route handlers, served to the owner at `/api/openapi.json` and `/api/docs`  |
+| `scripts/`               | `supabase:keys` and `owner:create`                                                          |
 | `src/instrumentation.ts` | Startup hook: validates the environment before serving                                      |
 | `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1` |
 | `tests/`                 | Vitest suites (jsdom)                                                                       |
@@ -90,7 +95,8 @@ Details in [docs/architecture.md](/docs/architecture.md).
 ## Testing
 
 Vitest with jsdom and Testing Library, in `tests/`. Nothing needs the
-database yet. Run one file with `pnpm test tests/env.test.ts`.
+database: Supabase is faked. `tests/openapi.test.ts` is the drift test of
+`openapi.yaml`. Run one file with `pnpm test tests/env.test.ts`.
 
 ## Constraints
 
