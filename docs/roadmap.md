@@ -5,12 +5,10 @@ in git and the pull requests.
 
 ## Pending
 
-| Item                          | What is missing                                                                           | Depends on                                |
-| ----------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Prospect management           | Prospect list with filters, create and edit, stage changes                                | None                            |
-| Contact history               | Timeline of contacts and follow-ups, next follow-up date                                  | Prospect management                       |
-| Looms, meetings and proposals | Records tied to the prospect, with their statuses                                         | Prospect management                       |
-| Collaborations                | Closed collaborations, their launches, phases and revenues                                | Looms, meetings and proposals             |
-| Commercial dashboard          | Funnel by stage, conversion and amounts                                                   | Collaborations                            |
-| Prospect import               | Importer that reads the spreadsheet from outside the repository                           | The spreadsheet from the owner            |
-| Deployment                    | CD to Vercel from the image's build stage for `dev`, `stg` and `prod`                     | Vercel project and secrets from the owner |
+| Item                 | What is missing                                                                                                    | Depends on                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| CRM screens          | w-ui screens over the server actions: prospects, pipeline, follow-ups, contacts, proposals, collaborations         | The owner's go-ahead for the UI           |
+| Sign-in screens      | w-ui screens of `/entrar`, `/entrar/autenticador` and `/entrar/codigo` over the existing sign-in actions           | CRM screens                               |
+| Commercial dashboard | The page over `src/lib/crm/metrics.ts`: funnel by stage, close rate, weekly activity and amounts                   | CRM screens                               |
+| Prospect import      | Importer that reads the spreadsheet from outside the repository                                                    | The spreadsheet from the owner            |
+| Deployment           | CD to Vercel and the hosted Supabase project for `prod`, with the `crm` schema exposed and `pnpm db:migrate` in CD | Vercel project and secrets from the owner |

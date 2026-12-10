@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { CODE_PATH, ENROLL_PATH, HOME_PATH, isOwner } from '@/lib/auth/access';
+import { CODE_PATH, ENROLL_PATH, HOME_PATH, isOwner, SIGN_IN_PATH } from '@/lib/auth/access';
 import {
   codeSchema,
   enrollmentSchema,
@@ -68,4 +68,11 @@ export async function verifyCode(_state: FormState, form: FormData): Promise<For
   });
   if (error) return { error: MESSAGES.code };
   redirect(HOME_PATH);
+}
+
+/** Ends the session on this device and goes back to the sign-in page. */
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: 'local' });
+  redirect(SIGN_IN_PATH);
 }

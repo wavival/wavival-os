@@ -65,18 +65,18 @@ start without a known value.
 
 ## Architecture map
 
-| Folder                   | What lives there                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                        |
+| Folder                   | What lives there                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                                  |
 | `src/lib/`               | Server and shared code: `env.ts` validates the environment, `auth/` the sign-in steps, `crm/` the CRM |
-| `src/proxy.ts`           | Runs before every page: refreshes the session and sends it to its sign-in step              |
-| `openapi.yaml`           | Contract of the route handlers, served to the owner at `/api/openapi.json` and `/api/docs`  |
-| `scripts/`               | `supabase:keys`, `owner:create` and `db:migrate`                                            |
-| `src/instrumentation.ts` | Startup hook: validates the environment before serving                                      |
-| `supabase/migrations/`   | SQL migrations of the `crm` schema ([docs/domain.md](/docs/domain.md))                      |
-| `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1` |
-| `tests/`                 | Vitest suites (jsdom)                                                                       |
-| `.github/workflows/`     | Callers of the shared engineering-standards workflows                                       |
+| `src/proxy.ts`           | Runs before every page: refreshes the session and sends it to its sign-in step                        |
+| `openapi.yaml`           | Contract of the route handlers, served to the owner at `/api/openapi.json` and `/api/docs`            |
+| `scripts/`               | `supabase:keys`, `owner:create` and `db:migrate`                                                      |
+| `src/instrumentation.ts` | Startup hook: validates the environment before serving                                                |
+| `supabase/migrations/`   | SQL migrations of the `crm` schema ([docs/domain.md](/docs/domain.md))                                |
+| `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1`           |
+| `tests/`                 | Vitest suites (jsdom)                                                                                 |
+| `.github/workflows/`     | Callers of the shared engineering-standards workflows                                                 |
 
 Details in [docs/architecture.md](/docs/architecture.md).
 
