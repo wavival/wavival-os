@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v2.1.0",
+    "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v3.1.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.4",
