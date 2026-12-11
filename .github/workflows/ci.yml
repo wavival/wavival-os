@@ -18,7 +18,7 @@ jobs:
   # A personal account needs no GITLEAKS_LICENSE (gitleaks-action asks for one
   # only in organization repos).
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v2.1.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v3.1.0
     permissions:
       contents: read
       pull-requests: read
