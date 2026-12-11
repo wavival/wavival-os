@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   enable:
-    uses: lumina-w/engineering-standards/.github/workflows/automerge-dev.yml@v2.1.0
+    uses: lumina-w/engineering-standards/.github/workflows/automerge-dev.yml@v3.1.0
     # Passed by name: `secrets: inherit` only reaches reusable workflows of the
     # same organization, and this repo lives in a personal account.
     secrets:
