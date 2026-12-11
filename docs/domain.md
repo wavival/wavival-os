@@ -8,11 +8,15 @@ Spanish labels the app shows live in `src/lib/crm/domain.ts`; the values in
 
 ## Contents
 
+<!-- toc -->
+
 - [Business model](#business-model)
 - [Scope](#scope)
 - [Commercial process](#commercial-process)
 - [Project execution](#project-execution)
 - [Rules](#rules)
+
+<!-- tocstop -->
 
 ## Business model
 
