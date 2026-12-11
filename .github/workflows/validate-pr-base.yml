@@ -1,0 +1,16 @@
+name: Validate PR base branch
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-validate-pr-base.yml).
+# Enforces the dev -> stg -> main flow.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-base:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-validate-pr-base.yml@v2.1.0
+    with:
+      runner-label: ubuntu-latest

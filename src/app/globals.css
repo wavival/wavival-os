@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@lumina-w/w-ui/fonts.css';
+@import '@lumina-w/w-ui/tokens.css' layer(base);
+@import '@lumina-w/w-ui/theme.css';
+@source '../../node_modules/@lumina-w/w-ui/dist'; /* allow-parent-path: Tailwind resolves @source from this file, and node_modules sits at the repository root */
