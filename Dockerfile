@@ -54,6 +54,7 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 USER app
 EXPOSE 3001
+# The root sends an unauthenticated request to the sign-in route.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:3001/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:3001/', { redirect: 'manual' }).then((response) => { const signIn = response.status === 307 && response.headers.get('location') === 'http://127.0.0.1:3001/entrar'; process.exit(response.ok || signIn ? 0 : 1); }, () => process.exit(1))"]
 CMD ["node", "server.js"]
