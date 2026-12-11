@@ -214,8 +214,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
       '@lumina-w/dev-standards':
-        specifier: github:lumina-w/engineering-standards#v2.1.0
-        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/a6f096a24fcbe7e0173c2af991dc16cb277644da
+        specifier: github:lumina-w/engineering-standards#v3.1.0
+        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/58f0ed078ff4599b0132286cca66e47f6e45dca5
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
@@ -621,9 +621,9 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/a6f096a24fcbe7e0173c2af991dc16cb277644da':
-    resolution: {gitHosted: true, integrity: sha512-a01Bux5UidNv0jOozgkEgbeC/FXny/pRnbh7hqXR/CMkD5ALM3fDObw/B27xfz64rRTvyfFg1g6upj+YJYAYSA==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/a6f096a24fcbe7e0173c2af991dc16cb277644da}
-    version: 2.1.0
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/58f0ed078ff4599b0132286cca66e47f6e45dca5':
+    resolution: {gitHosted: true, integrity: sha512-ojw+4e+Q7ytqiDoJPg12INa2GLV2AZkF5RksmZqgT+NpEdSZRRfOvYaICAKGay6SE4CBKBzDvtZh69xWXOuy/g==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/58f0ed078ff4599b0132286cca66e47f6e45dca5}
+    version: 3.1.0
 
   '@lumina-w/w-ui@3.9.2':
     resolution: {integrity: sha512-8/+YUaL9wl+oF4D9Db6UGKCRfHP3S2VQ/Z/mFoQCjavDv25wKFADruWTJw694n84YbnllFcc3H6cheSuFPtxNw==}
@@ -2306,7 +2306,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/a6f096a24fcbe7e0173c2af991dc16cb277644da':
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/58f0ed078ff4599b0132286cca66e47f6e45dca5':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
