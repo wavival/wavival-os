@@ -60,7 +60,11 @@ jobs:
           [ "$uid" != 0 ] || { echo "::error::the runtime image runs as root"; exit 1; }
           docker inspect --format '{{json .Config.Healthcheck}}' "$image" | grep -q CMD \
             || { echo "::error::the runtime image has no HEALTHCHECK"; exit 1; }
-          docker run -d --name runtime -e APP_ENV=prod "$image"
+          docker run -d --name runtime --network none \
+            -e APP_ENV=prod \
+            -e SUPABASE_URL=http://127.0.0.1:54321 \
+            -e SUPABASE_ANON_KEY=placeholder-anon-key-for-tests \
+            "$image"
           for _ in $(seq 1 30); do
             status="$(docker inspect --format '{{.State.Health.Status}}' runtime)"
             [ "$status" = healthy ] && break

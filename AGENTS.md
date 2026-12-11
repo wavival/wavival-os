@@ -54,6 +54,9 @@ root. This table is the only place they are written; the README links here.
 | Format                             | `pnpm format:check` (fix with `pnpm format`)                                        |
 | Build                              | `pnpm build`                                                                        |
 | Run locally                        | `pnpm dev` (started by `docker compose up`, at `http://app.wavival.localhost:3001`) |
+| Local Supabase keys                | `pnpm supabase:keys` (prints the anon and service role keys for the env file)       |
+| Create the owner account           | `pnpm owner:create` (asks for the password; the app is enrolled on first sign-in)   |
+| Apply database migrations          | `pnpm db:migrate` (pending files of `supabase/migrations/`, to `DATABASE_URL`)      |
 | Stop and wipe the local data       | `docker compose --env-file .env.local down -v`                                      |
 | Tables of contents                 | `python3 <engineering-standards>/scripts/docs_toc.py --fix`                         |
 
@@ -62,14 +65,18 @@ start without a known value.
 
 ## Architecture map
 
-| Folder                   | What lives there                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                        |
-| `src/lib/`               | Server and shared code: `env.ts` validates the environment                                  |
-| `src/instrumentation.ts` | Startup hook: validates the environment before serving                                      |
-| `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1` |
-| `tests/`                 | Vitest suites (jsdom)                                                                       |
-| `.github/workflows/`     | Callers of the shared engineering-standards workflows                                       |
+| Folder                   | What lives there                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `src/app/`               | App Router routes, layouts and global styles (w-ui tokens and theme)                                  |
+| `src/lib/`               | Server and shared code: `env.ts` validates the environment, `auth/` the sign-in steps, `crm/` the CRM |
+| `src/proxy.ts`           | Runs before every page: refreshes the session and sends it to its sign-in step                        |
+| `openapi.yaml`           | Contract of the route handlers, served to the owner at `/api/openapi.json` and `/api/docs`            |
+| `scripts/`               | `supabase:keys`, `owner:create` and `db:migrate`                                                      |
+| `src/instrumentation.ts` | Startup hook: validates the environment before serving                                                |
+| `supabase/migrations/`   | SQL migrations of the `crm` schema ([docs/domain.md](/docs/domain.md))                                |
+| `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1`           |
+| `tests/`                 | Vitest suites (jsdom)                                                                                 |
+| `.github/workflows/`     | Callers of the shared engineering-standards workflows                                                 |
 
 Details in [docs/architecture.md](/docs/architecture.md).
 
@@ -89,8 +96,11 @@ Details in [docs/architecture.md](/docs/architecture.md).
 
 ## Testing
 
-Vitest with jsdom and Testing Library, in `tests/`. Nothing needs the
-database yet. Run one file with `pnpm test tests/env.test.ts`.
+Vitest with jsdom and Testing Library, in `tests/`. No test needs the
+Compose database: `tests/schema.test.ts` applies every migration to an
+in-process Postgres (PGlite) and checks the triggers and the owner-only
+access; `tests/openapi.test.ts` is the drift test of `openapi.yaml`.
+Run one file with `pnpm test tests/env.test.ts`.
 
 ## Constraints
 
