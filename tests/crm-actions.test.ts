@@ -12,7 +12,7 @@ vi.mock('next/cache', () => ({ revalidatePath: (path: string) => revalidatePath(
 let admin = true;
 vi.mock('@/lib/auth/session', () => ({ isAdmin: async () => admin }));
 
-const officialTrm = vi.fn(async (_day: string) => 4000);
+const officialTrm = vi.fn<(day: string) => Promise<number>>().mockResolvedValue(4000);
 vi.mock('@/lib/crm/trm', () => ({
   officialTrm: (day: string) => officialTrm(day),
   colombiaToday: () => '2026-12-09',
