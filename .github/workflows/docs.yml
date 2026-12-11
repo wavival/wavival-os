@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   docs:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v2.1.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v3.1.1
     with:
       runner-label: ubuntu-latest
       exclude: '^(\.agents/agent-standard\.md|\.claude/shared-git-flow\.md)$'
