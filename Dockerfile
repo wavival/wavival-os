@@ -12,7 +12,7 @@
 # version bump also needs a new digest.
 ARG NODE_VERSION
 
-FROM node:${NODE_VERSION}-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS deps
+FROM node:${NODE_VERSION}-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS deps
 ARG NODE_VERSION
 RUN node -e 'const [v, want] = [process.versions.node, process.argv[1]]; if (v !== want && !v.startsWith(want + ".")) { console.error(`node image is ${v}, .nvmrc is ${want}`); process.exit(1) }' "${NODE_VERSION:?NODE_VERSION build argument is required}"
 ENV COREPACK_HOME=/opt/corepack \
@@ -40,7 +40,7 @@ FROM deps AS build
 COPY . .
 RUN pnpm run build
 
-FROM node:${NODE_VERSION}-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
+FROM node:${NODE_VERSION}-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     TZ=America/Bogota \
