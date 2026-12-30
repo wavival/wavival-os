@@ -105,7 +105,7 @@ image's build stage. The deployment workflow is still pending
 
 ## Documentation
 
-- [docs/](/docs): architecture and roadmap.
+- [docs/](/docs): architecture, domain, screens and roadmap.
 
 ## Contributing
 
