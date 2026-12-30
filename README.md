@@ -75,15 +75,19 @@ Every command (install, tests, lint, build, run) is in
 
 The full list, with example values, is in [`.env.example`](/.env.example).
 
-| Variable            | Purpose                                                          | Required      |
-| ------------------- | ---------------------------------------------------------------- | ------------- |
-| `APP_ENV`           | Where the app runs: `local`, `dev`, `stg` or `prod`              | yes           |
-| `NODE_VERSION`      | Node version Compose passes to the Dockerfile, equal to `.nvmrc` | yes           |
-| `APP_URL`           | The app's origin; Auth redirects and mail links point here       | yes           |
-| `POSTGRES_PASSWORD` | Password of the local database and its service roles             | local and dev |
-| `JWT_SECRET`        | Secret that signs the local Supabase JWTs                        | local and dev |
-| `JWT_EXPIRY`        | Lifetime of a session JWT, in seconds                            | local and dev |
-| `SMTP_ADMIN_EMAIL`  | Sender of the local Auth mail                                    | local and dev |
+| Variable                    | Purpose                                                          | Required                |
+| --------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| `APP_ENV`                   | Where the app runs: `local`, `dev`, `stg` or `prod`              | yes                     |
+| `NODE_VERSION`              | Node version Compose passes to the Dockerfile, equal to `.nvmrc` | yes                     |
+| `APP_URL`                   | The app's origin; Auth redirects and mail links point here       | yes                     |
+| `POSTGRES_PASSWORD`         | Password of the local database and its service roles             | local and dev           |
+| `JWT_SECRET`                | Secret that signs the local Supabase JWTs                        | local and dev           |
+| `JWT_EXPIRY`                | Lifetime of a session JWT, in seconds                            | local and dev           |
+| `SMTP_ADMIN_EMAIL`          | Sender of the local Auth mail                                    | local and dev           |
+| `SUPABASE_URL`              | The Supabase API as the server reaches it (the local gateway)    | yes                     |
+| `SUPABASE_ANON_KEY`         | Anon key of that API; locally from `pnpm supabase:keys`          | yes                     |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key, read only by `pnpm owner:create`               | when creating the owner |
+| `OWNER_EMAIL`               | Email of the owner account `pnpm owner:create` creates           | when creating the owner |
 
 ## Architecture
 

@@ -57,6 +57,7 @@ root. This table is the only place they are written; the README links here.
 | Local Supabase keys                | `pnpm supabase:keys` (prints the anon and service role keys for the env file)       |
 | Create the owner account           | `pnpm owner:create` (asks for the password; the app is enrolled on first sign-in)   |
 | Apply database migrations          | `pnpm db:migrate` (pending files of `supabase/migrations/`, to `DATABASE_URL`)      |
+| Import the prospecting board       | `pnpm prospects:import -- <board.csv> [--dry-run]` (the CSV stays outside the repo) |
 | Stop and wipe the local data       | `docker compose --env-file .env.local down -v`                                      |
 | Tables of contents                 | `python3 <engineering-standards>/scripts/docs_toc.py --fix`                         |
 
@@ -71,7 +72,7 @@ start without a known value.
 | `src/lib/`               | Server and shared code: `env.ts` validates the environment, `auth/` the sign-in steps, `crm/` the CRM |
 | `src/proxy.ts`           | Runs before every page: refreshes the session and sends it to its sign-in step                        |
 | `openapi.yaml`           | Contract of the route handlers, served to the owner at `/api/openapi.json` and `/api/docs`            |
-| `scripts/`               | `supabase:keys`, `owner:create` and `db:migrate`                                                      |
+| `scripts/`               | `supabase:keys`, `owner:create`, `db:migrate` and `prospects:import`                                  |
 | `src/instrumentation.ts` | Startup hook: validates the environment before serving                                                |
 | `supabase/migrations/`   | SQL migrations of the `crm` schema ([docs/domain.md](/docs/domain.md))                                |
 | `supabase/docker/`       | Local Supabase: database init scripts and the gateway that serves `/auth/v1` and `/rest/v1`           |

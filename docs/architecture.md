@@ -20,22 +20,22 @@ enters the repository.
 
 ## Components
 
-| Component     | Folder                                     | Responsibility                                                                    |
-| ------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| Web app       | `src/app/`                                 | Pages, layouts and the sign-in screens and server actions (`src/app/entrar/`)     |
-| Environment   | `src/lib/env.ts`, `src/instrumentation.ts` | Validates `APP_ENV` and the Supabase URL and key before the server starts         |
-| Proxy         | `src/proxy.ts`, `src/lib/auth/`            | Refreshes the session and sends each request to its sign-in step                  |
-| API reference | `openapi.yaml`, `src/app/api/`             | Contract of the route handlers, served to the owner only                          |
-| Scripts       | `scripts/`                                 | `supabase:keys` (local keys), `owner:create` (the owner account) and `db:migrate` |
-| Local gateway | `supabase/docker/gateway.conf`             | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API        |
-| Database init | `supabase/docker/*.sql`                    | Supabase roles and JWT settings for the local Postgres                            |
-| Migrations    | `supabase/migrations/`                     | The `crm` schema and its row level security, applied by `pnpm db:migrate`         |
-| Domain        | `src/lib/crm/domain.ts`                    | Spanish labels of the board states, faces, step statuses and the method's limits  |
-| CRM forms     | `src/lib/crm/forms.ts`                     | zod validation of every CRM form, with Spanish field errors                       |
-| CRM actions   | `src/lib/crm/actions.ts`                   | Server actions that write the CRM, each one checking the owner with both factors  |
-| CRM reads     | `src/lib/crm/queries.ts`                   | Reads of creators, the Today page, machines, collaborations and metrics rows      |
-| TRM           | `src/lib/crm/trm.ts`                       | Official TRM of a day from datos.gov.co, frozen on proposals and revenues         |
-| Metrics       | `src/lib/crm/metrics.ts`, `schedule.ts`    | Funnel, close rate, revenue totals, weekly activity and follow-up days            |
+| Component     | Folder                                     | Responsibility                                                                   |
+| ------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| Web app       | `src/app/`                                 | Pages, layouts and the sign-in screens and server actions (`src/app/entrar/`)    |
+| Environment   | `src/lib/env.ts`, `src/instrumentation.ts` | Validates `APP_ENV` and the Supabase URL and key before the server starts        |
+| Proxy         | `src/proxy.ts`, `src/lib/auth/`            | Refreshes the session and sends each request to its sign-in step                 |
+| API reference | `openapi.yaml`, `src/app/api/`             | Contract of the route handlers, served to the owner only                         |
+| Scripts       | `scripts/`                                 | `supabase:keys`, `owner:create`, `db:migrate` and `prospects:import` (the board) |
+| Local gateway | `supabase/docker/gateway.conf`             | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API       |
+| Database init | `supabase/docker/*.sql`                    | Supabase roles and JWT settings for the local Postgres                           |
+| Migrations    | `supabase/migrations/`                     | The `crm` schema and its row level security, applied by `pnpm db:migrate`        |
+| Domain        | `src/lib/crm/domain.ts`                    | Spanish labels of the board states, faces, step statuses and the method's limits |
+| CRM forms     | `src/lib/crm/forms.ts`                     | zod validation of every CRM form, with Spanish field errors                      |
+| CRM actions   | `src/lib/crm/actions.ts`                   | Server actions that write the CRM, each one checking the owner with both factors |
+| CRM reads     | `src/lib/crm/queries.ts`                   | Reads of creators, the Today page, machines, collaborations and metrics rows     |
+| TRM           | `src/lib/crm/trm.ts`                       | Official TRM of a day from datos.gov.co, frozen on proposals and revenues        |
+| Metrics       | `src/lib/crm/metrics.ts`, `schedule.ts`    | Funnel, close rate, revenue totals, weekly activity and follow-up days           |
 
 ## Data flow
 
