@@ -40,7 +40,7 @@ function table(name: string) {
   return chain;
 }
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ schema: () => ({ from: (name: string) => table(name) }) }),
+  createClient: vi.fn(async () => ({ schema: () => ({ from: (name: string) => table(name) }) })),
 }));
 
 const actions = await import('@/lib/crm/actions');
@@ -67,7 +67,7 @@ beforeEach(() => {
 describe('crm actions', () => {
   it('refuses everything without the owner with both factors', async () => {
     admin = false;
-    expect(await actions.moveStage({}, form({ id: ID, stage: 'follow_up' }))).toEqual({
+    expect(await actions.moveState({}, form({ id: ID, state: 'warming' }))).toEqual({
       error: 'Tu sesión terminó. Vuelve a entrar.',
     });
     expect(calls).toEqual([]);
@@ -92,14 +92,27 @@ describe('crm actions', () => {
 
   it('reports a generic error when the database fails', async () => {
     results.creators = { data: null, error: { message: 'boom' } };
-    const state = await actions.moveStage({}, form({ id: ID, stage: 'follow_up' }));
+    const state = await actions.moveState({}, form({ id: ID, state: 'warming' }));
     expect(state.error).toMatch(/No pudimos guardar/);
     expect(JSON.stringify(state)).not.toContain('boom');
   });
 
-  it('moves an early prospect to first contact on an outbound message', async () => {
-    results.creators = { data: { stage: 'prospecting', status: 'open' }, error: null };
+  it('records a touch and leaves the board move to the database', async () => {
     const state = await actions.addContact(
+      {},
+      form({ creator_id: ID, channel: 'email', direction: 'outbound', summary: 'Hola' }),
+    );
+    expect(state).toEqual({ ok: true, message: 'Contacto registrado.' });
+    expect(writes('insert')[0]).toMatchObject({
+      table: 'contacts',
+      args: [expect.objectContaining({ creator_id: ID, direction: 'outbound' })],
+    });
+    expect(writes('update')).toEqual([]);
+    expect(revalidatePath).toHaveBeenCalledWith('/hoy');
+  });
+
+  it('lets a date given with the touch override the scheduled follow-up', async () => {
+    await actions.addContact(
       {},
       form({
         creator_id: ID,
@@ -109,13 +122,44 @@ describe('crm actions', () => {
         next_follow_up_at: '2026-12-12',
       }),
     );
-    expect(state).toEqual({ ok: true, message: 'Contacto registrado.' });
     const update = writes('update').find((c) => c.table === 'creators');
-    expect(update?.args[0]).toEqual({
-      stage: 'first_contact',
-      next_follow_up_at: '2026-12-12T14:00:00.000Z',
+    expect(update?.args[0]).toEqual({ next_follow_up_at: '2026-12-12T14:00:00.000Z' });
+  });
+
+  it('moves a creator on the board with its next step', async () => {
+    const state = await actions.moveState(
+      {},
+      form({ id: ID, state: 'warming', next_step: 'Comentar sus dos últimos posts' }),
+    );
+    expect(state).toEqual({ ok: true, message: 'Estado actualizado.' });
+    expect(writes('update')[0]?.args[0]).toEqual({
+      state: 'warming',
+      next_step: 'Comentar sus dos últimos posts',
+      next_follow_up_at: null,
     });
-    expect(revalidatePath).toHaveBeenCalledWith('/seguimientos');
+  });
+
+  it('stamps the sending time on a demo marked as sent', async () => {
+    await actions.addDemo(
+      {},
+      form({ creator_id: ID, url: 'https://demo.wavival.dev/ana', status: 'sent' }),
+    );
+    expect(writes('insert')[0]).toMatchObject({
+      table: 'demos',
+      args: [expect.objectContaining({ status: 'sent', sent_at: expect.any(String) })],
+    });
+  });
+
+  it('reports how many creators the day-14 rule discarded', async () => {
+    calls = [];
+    const rpc = vi.fn(async () => ({ data: 2, error: null }));
+    const { createClient } = await import('@/lib/supabase/server');
+    vi.mocked(createClient).mockResolvedValueOnce({
+      schema: () => ({ from: (name: string) => table(name), rpc }),
+    } as never);
+    const state = await actions.closeStaleSequences();
+    expect(rpc).toHaveBeenCalledWith('discard_unanswered');
+    expect(state.message).toBe('2 prospectos descartados por llegar al día 14 sin respuesta.');
   });
 
   it('freezes the official trm of the day on an amount', async () => {
@@ -174,14 +218,12 @@ describe('crm actions', () => {
     expect(writes('insert')[1]?.args[0]).toMatchObject({ trm: 4000, sent_at: expect.any(String) });
   });
 
-  it('turns an accepted proposal into a won creator and a collaboration', async () => {
+  it('turns an accepted proposal into a partner and a collaboration', async () => {
     results.proposals = { data: { id: 'p1', creator_id: ID }, error: null };
     const state = await actions.decideProposal({}, form({ id: 'p1', decision: 'accepted' }));
     expect(state.message).toBe('Colaboración creada.');
     expect(writes('update').find((c) => c.table === 'creators')?.args[0]).toEqual({
-      stage: 'onboarding',
-      status: 'won',
-      next_follow_up_at: null,
+      state: 'partner',
     });
     expect(writes('insert').find((c) => c.table === 'collaborations')?.args[0]).toEqual({
       creator_id: ID,
@@ -198,6 +240,41 @@ describe('crm actions', () => {
     expect(writes('upsert')[0]?.args[0]).toEqual([{ name: 'fitness' }]);
     expect(writes('delete')[0]?.table).toBe('creator_niches');
     expect(writes('insert')[0]?.args[0]).toEqual([{ creator_id: ID, niche_id: 'n1' }]);
+  });
+
+  it('requires the creator of a machine whose face is a creator', async () => {
+    const state = await actions.createMachine({}, form({ name: 'Máquina Ana', face: 'creator' }));
+    expect(state.fieldErrors).toEqual({
+      creator_id: 'Una máquina con cara de creador necesita el creador.',
+    });
+    expect(calls).toEqual([]);
+    results.machines = { data: { id: 'm1' }, error: null };
+    await expect(
+      actions.createMachine({}, form({ name: 'Mi máquina', face: 'self' })),
+    ).rejects.toThrow('REDIRECT /maquinas/m1');
+    expect(writes('insert')[0]?.args[0]).toMatchObject({ face: 'self', creator_id: null });
+  });
+
+  it('updates a step of a machine only within that machine', async () => {
+    const state = await actions.updateMachineStep(
+      {},
+      form({
+        id: ID,
+        machine_id: ID,
+        status: 'done',
+        deliverable_url: 'https://docs.google.com/document/d/abc',
+      }),
+    );
+    expect(state).toEqual({ ok: true, message: 'Paso actualizado.' });
+    expect(writes('update')[0]?.args[0]).toEqual({
+      status: 'done',
+      deliverable_url: 'https://docs.google.com/document/d/abc',
+      notes: null,
+    });
+    expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
+      ['id', ID],
+      ['machine_id', ID],
+    ]);
   });
 
   it('rejects a launch that ends before it starts', async () => {

@@ -9,15 +9,17 @@ import {
   collaborationSchema,
   contactSchema,
   creatorSchema,
+  demoSchema,
   fieldErrors,
   formObject,
   launchSchema,
-  loomSchema,
+  machineSchema,
+  machineStepSchema,
   meetingSchema,
   nichesSchema,
   proposalSchema,
   revenueSchema,
-  stageSchema,
+  stateSchema,
   statusSchema,
 } from '@/lib/crm/forms';
 import { colombiaToday, officialTrm } from '@/lib/crm/trm';
@@ -64,10 +66,12 @@ function done(paths: string[], message: string): ActionState {
 
 const creatorPaths = (id: string) => [
   '/',
+  '/hoy',
   '/prospectos',
   `/prospectos/${id}`,
   '/pipeline',
   '/seguimientos',
+  '/metricas',
 ];
 
 export async function createCreator(_state: ActionState, form: FormData): Promise<ActionState> {
@@ -94,17 +98,28 @@ export async function updateCreator(_state: ActionState, form: FormData): Promis
   return done(creatorPaths(id), 'Datos guardados.');
 }
 
-export async function moveStage(_state: ActionState, form: FormData): Promise<ActionState> {
-  const input = await parse(stageSchema, form);
+/** Moves a creator on the board by hand; the database keeps the status in step. */
+export async function moveState(_state: ActionState, form: FormData): Promise<ActionState> {
+  const input = await parse(stateSchema, form);
   if ('state' in input) return input.state;
-  const { error } = await (
-    await crm()
-  )
-    .from('creators')
-    .update({ stage: input.data.stage })
-    .eq('id', input.data.id);
+  const { id, ...values } = input.data;
+  const { error } = await (await crm()).from('creators').update(values).eq('id', id);
   if (error) return { error: FAILED };
-  return done(creatorPaths(input.data.id), 'Etapa actualizada.');
+  return done(creatorPaths(id), 'Estado actualizado.');
+}
+
+/** Applies the day-14 rule to every waiting creator. Run from the Today page. */
+export async function closeStaleSequences(): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: DENIED };
+  const { data, error } = await (await crm()).rpc('discard_unanswered');
+  if (error) return { error: FAILED };
+  const count = Number(data ?? 0);
+  return done(
+    ['/', '/hoy', '/prospectos', '/pipeline', '/seguimientos', '/metricas'],
+    count === 0
+      ? 'Nadie llegó al día 14 sin responder.'
+      : `${count} ${count === 1 ? 'prospecto descartado' : 'prospectos descartados'} por llegar al día 14 sin respuesta.`,
+  );
 }
 
 export async function setStatus(_state: ActionState, form: FormData): Promise<ActionState> {
@@ -188,6 +203,10 @@ export async function setNiches(_state: ActionState, form: FormData): Promise<Ac
   return done(creatorPaths(creator_id), 'Subnichos guardados.');
 }
 
+/**
+ * Records a touch. The database moves the creator on the board and schedules
+ * the day 3, 7 and 14 follow-ups; a date given here overrides that schedule.
+ */
 export async function addContact(_state: ActionState, form: FormData): Promise<ActionState> {
   const input = await parse(contactSchema, form);
   if ('state' in input) return input.state;
@@ -195,36 +214,31 @@ export async function addContact(_state: ActionState, form: FormData): Promise<A
   const db = await crm();
   const { error } = await db.from('contacts').insert(contact);
   if (error) return { error: FAILED };
-
-  // The first contact or a follow-up moves an early prospect forward.
-  const { data: creator } = await db
-    .from('creators')
-    .select('stage, status')
-    .eq('id', contact.creator_id)
-    .single();
-  const update: Record<string, unknown> = { next_follow_up_at };
-  if (creator?.status === 'open' && contact.direction === 'outbound') {
-    if (creator.stage === 'prospecting' || creator.stage === 'qualification') {
-      update.stage = 'first_contact';
-    } else if (creator.stage === 'first_contact') {
-      update.stage = 'follow_up';
-    }
-  }
-  if (creator?.status === 'open') {
-    await db.from('creators').update(update).eq('id', contact.creator_id);
+  if (next_follow_up_at) {
+    const { error: dateError } = await db
+      .from('creators')
+      .update({ next_follow_up_at })
+      .eq('id', contact.creator_id)
+      .eq('status', 'open');
+    if (dateError) return { error: FAILED };
   }
   return done(creatorPaths(contact.creator_id), 'Contacto registrado.');
 }
 
-export async function addLoom(_state: ActionState, form: FormData): Promise<ActionState> {
-  const input = await parse(loomSchema, form);
+/** Saves a demo page; marking it sent moves the creator to "Demo enviada". */
+export async function addDemo(_state: ActionState, form: FormData): Promise<ActionState> {
+  const input = await parse(demoSchema, form);
   if ('state' in input) return input.state;
-  const { error } = await (await crm()).from('looms').insert(input.data);
+  const values: Record<string, unknown> = { ...input.data };
+  if (input.data.status !== 'draft' && !input.data.sent_at) {
+    values.sent_at = new Date().toISOString();
+  }
+  const { error } = await (await crm()).from('demos').insert(values);
   if (error) return { error: FAILED };
-  return done(creatorPaths(input.data.creator_id), 'Loom guardado.');
+  return done(creatorPaths(input.data.creator_id), 'Demo guardada.');
 }
 
-export async function updateLoomStatus(_state: ActionState, form: FormData): Promise<ActionState> {
+export async function updateDemoStatus(_state: ActionState, form: FormData): Promise<ActionState> {
   if (!(await isAdmin())) return { error: DENIED };
   const id = String(form.get('id') ?? '');
   const creator = String(form.get('creator_id') ?? '');
@@ -234,9 +248,10 @@ export async function updateLoomStatus(_state: ActionState, form: FormData): Pro
   const values: Record<string, unknown> = { status };
   if (status === 'sent') values.sent_at = now;
   if (status === 'viewed') values.viewed_at = now;
-  const { error } = await (await crm()).from('looms').update(values).eq('id', id);
+  if (status === 'replied') values.replied_at = now;
+  const { error } = await (await crm()).from('demos').update(values).eq('id', id);
   if (error) return { error: FAILED };
-  return done(creatorPaths(creator), 'Loom actualizado.');
+  return done(creatorPaths(creator), 'Demo actualizada.');
 }
 
 export async function addMeeting(_state: ActionState, form: FormData): Promise<ActionState> {
@@ -279,8 +294,8 @@ export async function addProposal(_state: ActionState, form: FormData): Promise<
 }
 
 /**
- * Accepting a proposal closes the commercial process: the creator is won,
- * moves to onboarding and gets a collaboration tied to the proposal.
+ * Accepting a proposal closes the commercial process: the creator becomes a
+ * partner and gets a collaboration tied to the proposal.
  */
 export async function decideProposal(_state: ActionState, form: FormData): Promise<ActionState> {
   if (!(await isAdmin())) return { error: DENIED };
@@ -298,13 +313,14 @@ export async function decideProposal(_state: ActionState, form: FormData): Promi
   if (decision === 'accepted') {
     const { error: creatorError } = await db
       .from('creators')
-      .update({ stage: 'onboarding', status: 'won', next_follow_up_at: null })
+      .update({ state: 'partner' })
       .eq('id', proposal.creator_id);
     const { error: collaborationError } = await db
       .from('collaborations')
       .insert({ creator_id: proposal.creator_id, proposal_id: proposal.id });
     if (creatorError || collaborationError) return { error: FAILED };
     revalidatePath('/colaboraciones');
+    revalidatePath('/maquinas');
   }
   return done(
     creatorPaths(proposal.creator_id),
@@ -372,4 +388,50 @@ export async function addRevenue(_state: ActionState, form: FormData): Promise<A
   const { error } = await (await crm()).from('revenues').insert({ ...input.data, trm });
   if (error) return { error: FAILED };
   return done(collaborationPaths(input.data.collaboration_id), 'Monto registrado.');
+}
+
+const machinePaths = (id: string) => ['/', '/maquinas', `/maquinas/${id}`];
+
+/**
+ * Creates a sales machine. The database copies into it every step of the
+ * course that applies to its face.
+ */
+export async function createMachine(_state: ActionState, form: FormData): Promise<ActionState> {
+  const input = await parse(machineSchema, form);
+  if ('state' in input) return input.state;
+  const { data, error } = await (
+    await crm()
+  )
+    .from('machines')
+    .insert(input.data)
+    .select('id')
+    .single();
+  if (error) return { error: FAILED };
+  revalidatePath('/maquinas');
+  redirect(`/maquinas/${data.id}`);
+}
+
+export async function updateMachine(_state: ActionState, form: FormData): Promise<ActionState> {
+  const id = String(form.get('id') ?? '');
+  const input = await parse(machineSchema, form);
+  if ('state' in input) return input.state;
+  const { error } = await (await crm()).from('machines').update(input.data).eq('id', id);
+  if (error) return { error: FAILED };
+  return done(machinePaths(id), 'Máquina guardada.');
+}
+
+/** Updates one step of a machine's checklist: status, deliverable link and notes. */
+export async function updateMachineStep(_state: ActionState, form: FormData): Promise<ActionState> {
+  const input = await parse(machineStepSchema, form);
+  if ('state' in input) return input.state;
+  const { id, machine_id, ...values } = input.data;
+  const { error } = await (
+    await crm()
+  )
+    .from('machine_steps')
+    .update(values)
+    .eq('id', id)
+    .eq('machine_id', machine_id);
+  if (error) return { error: FAILED };
+  return done(machinePaths(machine_id), 'Paso actualizado.');
 }

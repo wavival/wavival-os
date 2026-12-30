@@ -3,22 +3,27 @@
  * process order. tests/domain.test.ts fails when they drift from the schema.
  */
 
-export const COMMERCIAL_STAGES = {
-  prospecting: 'Prospección e identificación',
-  qualification: 'Investigación y cualificación',
-  first_contact: 'Contacto inicial',
-  follow_up: 'Seguimiento comercial',
-  loom_proposal: 'Propuesta estratégica (Loom)',
-  discovery_meeting: 'Reunión de descubrimiento y diagnóstico',
-  scope_definition: 'Alcance y modelo de colaboración',
-  agreement: 'Acuerdo y formalización',
-  onboarding: 'Incorporación al proyecto',
+export const PIPELINE_STATES = {
+  to_study: 'Por estudiar',
+  warming: 'Calentando',
+  ready_to_send: 'Listo para enviar',
+  sent: 'Enviado',
+  follow_up_1: 'Seguimiento 1',
+  follow_up_2: 'Seguimiento 2',
+  replied: 'Respondió',
+  demo_sent: 'Demo enviada',
+  call_scheduled: 'Llamada agendada',
+  proposal_sent: 'Propuesta enviada',
+  partner: 'Socio',
+  discarded: 'Descartado',
 } as const;
+
+export const MESSAGE_VERSIONS = { A: 'Versión A', B: 'Versión B' } as const;
 
 export const CREATOR_STATUSES = {
   open: 'En proceso',
-  won: 'Colaboración cerrada',
-  lost: 'Perdido',
+  won: 'Socio',
+  lost: 'Dijo que no',
   discarded: 'Descartado',
 } as const;
 
@@ -59,11 +64,11 @@ export const CONTACT_CHANNELS = {
 
 export const CONTACT_DIRECTIONS = { outbound: 'Enviado', inbound: 'Respuesta' } as const;
 
-export const LOOM_STATUSES = {
+export const DEMO_STATUSES = {
   draft: 'Borrador',
-  sent: 'Enviado',
-  viewed: 'Visto',
-  replied: 'Respondido',
+  sent: 'Enviada',
+  viewed: 'Vista',
+  replied: 'Respondida',
 } as const;
 
 export const MEETING_KINDS = {
@@ -116,15 +121,37 @@ export const REVENUE_KINDS = {
   expense: 'Gasto',
 } as const;
 
+export const FACES = {
+  creator: 'Creador',
+  self: 'Yo',
+  avatar: 'Avatar de IA',
+} as const;
+
+export const MACHINE_STATUSES = {
+  planning: 'En planeación',
+  building: 'En construcción',
+  live: 'Prendida',
+  paused: 'Pausada',
+  closed: 'Cerrada',
+} as const;
+
+export const STEP_STATUSES = {
+  pending: 'Pendiente',
+  in_progress: 'En curso',
+  done: 'Hecho',
+  skipped: 'Omitido',
+} as const;
+
 /** Postgres enum name of each label map. */
 export const ENUMS = {
-  commercial_stage: COMMERCIAL_STAGES,
+  pipeline_state: PIPELINE_STATES,
+  message_version: MESSAGE_VERSIONS,
   creator_status: CREATOR_STATUSES,
   project_phase: PROJECT_PHASES,
   platform: PLATFORMS,
   contact_channel: CONTACT_CHANNELS,
   contact_direction: CONTACT_DIRECTIONS,
-  loom_status: LOOM_STATUSES,
+  demo_status: DEMO_STATUSES,
   meeting_kind: MEETING_KINDS,
   meeting_status: MEETING_STATUSES,
   collaboration_model: COLLABORATION_MODELS,
@@ -133,12 +160,29 @@ export const ENUMS = {
   launch_status: LAUNCH_STATUSES,
   currency: CURRENCIES,
   revenue_kind: REVENUE_KINDS,
+  face: FACES,
+  machine_status: MACHINE_STATUSES,
+  step_status: STEP_STATUSES,
 } as const;
 
-export type CommercialStage = keyof typeof COMMERCIAL_STAGES;
+export type PipelineState = keyof typeof PIPELINE_STATES;
 export type ProjectPhase = keyof typeof PROJECT_PHASES;
 export type CreatorStatus = keyof typeof CREATOR_STATUSES;
+export type Face = keyof typeof FACES;
+export type MachineStatus = keyof typeof MACHINE_STATUSES;
+export type StepStatus = keyof typeof STEP_STATUSES;
 
-/** Outbound contacts in a row with no reply after which a prospect is discarded. */
-export const UNANSWERED_CONTACTS_LIMIT = 10;
+/** States of a creator still waiting for a reply to the current sequence. */
+export const WAITING_STATES = ['sent', 'follow_up_1', 'follow_up_2'] as const;
+/** States before the first message of the day's batch. */
+export const PRE_CONTACT_STATES = ['to_study', 'warming', 'ready_to_send'] as const;
+/** Follow-up days counted from the first message of a sequence. */
+export const FOLLOW_UP_DAYS = [3, 7, 14] as const;
+/** Day of the sequence after which a creator with no reply is discarded. */
+export const DISCARD_AFTER_DAYS = 14;
+/** New outbound contacts per channel per day the method allows. */
+export const DAILY_CONTACT_CAP = { min: 20, max: 30 } as const;
+/** Minimum score to keep a creator on the board. */
+export const MIN_SCORE = 60;
+export const MAX_SCORE = 130;
 export const MAX_SUBNICHES = 3;

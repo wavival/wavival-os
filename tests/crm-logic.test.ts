@@ -2,42 +2,149 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   closeRate,
   funnel,
+  responseRate,
+  responseRateByChannel,
+  responseRateByVersion,
   revenueTotals,
   statusCounts,
   weekOf,
   weeklyActivity,
 } from '@/lib/crm/metrics';
-import { followUpDays } from '@/lib/crm/schedule';
+import type { Creator, DashboardData, TodayData } from '@/lib/crm/queries';
+import {
+  dailyCaps,
+  followUpDays,
+  nextFollowUpDay,
+  sequenceDay,
+  todayBoard,
+} from '@/lib/crm/schedule';
 import { colombiaToday, officialTrm, trmQuery } from '@/lib/crm/trm';
 import { colombiaDay, formatPercent } from '@/lib/format';
 
 vi.mock('server-only', () => ({}));
 
-const creator = (stage: string, status = 'open', created_at = '2026-12-01T15:00:00Z') =>
-  ({ stage, status, created_at }) as never;
+type Row = DashboardData['creators'][number];
+const creator = (
+  id: string,
+  state: Row['state'],
+  status: Row['status'] = 'open',
+  extra: Partial<Row> = {},
+): Row => ({
+  id,
+  state,
+  status,
+  created_at: '2026-12-01T15:00:00Z',
+  message_version: null,
+  first_contact_at: null,
+  ...extra,
+});
+const change = (
+  creator_id: string,
+  to_state: Row['state'],
+  changed_at = '2026-12-02T15:00:00Z',
+) => ({
+  creator_id,
+  to_state,
+  changed_at,
+});
 
 describe('metrics', () => {
   const creators = [
-    creator('prospecting'),
-    creator('first_contact'),
-    creator('follow_up', 'discarded'),
-    creator('agreement', 'open'),
-    creator('onboarding', 'won'),
+    creator('a', 'to_study'),
+    creator('b', 'sent', 'open', {
+      first_contact_at: '2026-12-02T15:00:00Z',
+      message_version: 'A',
+    }),
+    creator('c', 'discarded', 'discarded', {
+      first_contact_at: '2026-12-02T15:00:00Z',
+      message_version: 'B',
+    }),
+    creator('d', 'demo_sent', 'open', {
+      first_contact_at: '2026-12-02T15:00:00Z',
+      message_version: 'A',
+    }),
+    creator('e', 'partner', 'won', {
+      first_contact_at: '2026-12-02T15:00:00Z',
+      message_version: 'B',
+    }),
+  ];
+  const stateChanges = [
+    change('a', 'to_study'),
+    change('b', 'sent'),
+    change('c', 'sent'),
+    change('c', 'follow_up_1'),
+    change('c', 'discarded'),
+    change('d', 'sent'),
+    change('d', 'replied'),
+    change('d', 'demo_sent'),
+    change('e', 'sent'),
+    change('e', 'replied'),
+    change('e', 'demo_sent'),
+    change('e', 'call_scheduled'),
+    change('e', 'proposal_sent'),
+    change('e', 'partner'),
   ];
 
-  it('counts each stage now and everyone that reached it', () => {
-    const rows = funnel(creators);
-    expect(rows[0]).toEqual({ stage: 'prospecting', current: 1, reached: 5 });
-    expect(rows.find((r) => r.stage === 'agreement')).toEqual({
-      stage: 'agreement',
-      current: 1,
-      reached: 2,
+  it('counts each state now and everyone that ever reached it, discarded included', () => {
+    const rows = funnel({ creators, stateChanges });
+    expect(rows.map((r) => r.state)).not.toContain('discarded');
+    expect(rows.find((r) => r.state === 'sent')).toEqual({ state: 'sent', current: 1, reached: 4 });
+    expect(rows.find((r) => r.state === 'follow_up_1')).toEqual({
+      state: 'follow_up_1',
+      current: 0,
+      reached: 3,
+    });
+    expect(rows.find((r) => r.state === 'partner')).toEqual({
+      state: 'partner',
+      current: 0,
+      reached: 1,
     });
   });
 
-  it('computes the close rate over contacted creators', () => {
-    expect(closeRate(creators)).toBe(2 / 4);
-    expect(closeRate([creator('prospecting')])).toBeNull();
+  it('computes response and close rates over contacted creators', () => {
+    expect(responseRate(creators, stateChanges)).toBe(2 / 4);
+    expect(closeRate(creators)).toBe(1 / 4);
+    expect(responseRate([creator('x', 'to_study')], [])).toBeNull();
+    expect(closeRate([])).toBeNull();
+  });
+
+  it('compares the two message versions', () => {
+    const byVersion = responseRateByVersion({ creators, stateChanges });
+    expect(byVersion.A).toEqual({ contacted: 2, replied: 1, rate: 0.5 });
+    expect(byVersion.B).toEqual({ contacted: 2, replied: 1, rate: 0.5 });
+  });
+
+  it('attributes each creator to the channel of its first message', () => {
+    const rates = responseRateByChannel([
+      {
+        creator_id: 'b',
+        channel: 'instagram_dm',
+        direction: 'outbound',
+        occurred_at: '2026-12-02T15:00:00Z',
+      },
+      {
+        creator_id: 'b',
+        channel: 'email',
+        direction: 'outbound',
+        occurred_at: '2026-12-05T15:00:00Z',
+      },
+      {
+        creator_id: 'd',
+        channel: 'email',
+        direction: 'outbound',
+        occurred_at: '2026-12-02T15:00:00Z',
+      },
+      {
+        creator_id: 'd',
+        channel: 'email',
+        direction: 'inbound',
+        occurred_at: '2026-12-03T15:00:00Z',
+      },
+    ]);
+    expect(rates).toEqual({
+      instagram_dm: { contacted: 1, replied: 0, rate: 0 },
+      email: { contacted: 1, replied: 1, rate: 1 },
+    });
   });
 
   it('counts statuses', () => {
@@ -67,8 +174,31 @@ describe('metrics', () => {
     expect(weekOf('2026-12-07T06:00:00Z')).toBe('2026-12-07');
     const activity = weeklyActivity(
       {
-        creators: [creator('prospecting', 'open', '2026-12-08T15:00:00Z')],
-        stageChanges: [{ to_stage: 'agreement', changed_at: '2026-12-01T15:00:00Z' }],
+        creators: [],
+        stateChanges: [
+          change('a', 'replied', '2026-12-01T15:00:00Z'),
+          change('a', 'partner', '2026-12-08T15:00:00Z'),
+        ],
+        contacts: [
+          {
+            creator_id: 'a',
+            channel: 'email',
+            direction: 'outbound',
+            occurred_at: '2026-12-01T15:00:00Z',
+          },
+          {
+            creator_id: 'b',
+            channel: 'email',
+            direction: 'outbound',
+            occurred_at: '2026-12-08T15:00:00Z',
+          },
+          {
+            creator_id: 'a',
+            channel: 'email',
+            direction: 'inbound',
+            occurred_at: '2026-12-08T16:00:00Z',
+          },
+        ],
         revenues: [],
         followUps: [],
       },
@@ -77,25 +207,107 @@ describe('metrics', () => {
     );
     expect(activity).toEqual({
       weeks: ['2026-11-30', '2026-12-07'],
-      prospects: [0, 1],
-      agreements: [1, 0],
+      sent: [1, 1],
+      replies: [1, 0],
+      demos: [0, 0],
+      calls: [0, 0],
+      partners: [0, 1],
     });
   });
 });
 
-describe('followUpDays', () => {
-  it('puts overdue first, then today, then later days', () => {
-    const now = new Date('2026-12-09T15:00:00Z');
+describe('schedule', () => {
+  const now = new Date('2026-12-09T15:00:00Z');
+
+  it('puts overdue follow-ups first, then today, then later days', () => {
     const days = followUpDays(
       [
-        { id: 'c', name: 'C', stage: 'follow_up', next_follow_up_at: '2026-12-12T14:00:00Z' },
-        { id: 'b', name: 'B', stage: 'follow_up', next_follow_up_at: '2026-12-09T20:00:00Z' },
-        { id: 'a', name: 'A', stage: 'follow_up', next_follow_up_at: '2026-12-01T14:00:00Z' },
+        { id: 'c', name: 'C', state: 'sent', next_follow_up_at: '2026-12-12T14:00:00Z' },
+        { id: 'b', name: 'B', state: 'follow_up_1', next_follow_up_at: '2026-12-09T20:00:00Z' },
+        { id: 'a', name: 'A', state: 'follow_up_2', next_follow_up_at: '2026-12-01T14:00:00Z' },
       ],
       now,
     );
     expect(days.map((d) => d.key)).toEqual(['overdue', 'today', '2026-12-12']);
     expect(days[0]!.label).toBe('Atrasados');
+  });
+
+  it('counts the day of the sequence and the follow-up the method asks for', () => {
+    expect(sequenceDay('2026-12-02T15:00:00Z', now)).toBe(7);
+    expect(sequenceDay(null, now)).toBeNull();
+    expect([1, 2, 3, 4].map(nextFollowUpDay)).toEqual([3, 7, 14, null]);
+  });
+
+  it('measures the day against the 20 to 30 cap per channel', () => {
+    const sent = (channel: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ channel, creator_id: `${channel}${i}` }));
+    const caps = dailyCaps([
+      ...sent('instagram_dm', 31),
+      ...sent('email', 20),
+      ...sent('whatsapp', 2),
+    ]);
+    expect(caps.map((c) => [c.channel, c.sent, c.level])).toEqual([
+      ['instagram_dm', 31, 'over'],
+      ['email', 20, 'ok'],
+      ['whatsapp', 2, 'under'],
+    ]);
+    expect(caps[0]!.label).toBe('Mensaje de Instagram');
+  });
+
+  it('orders the day: replies, due follow-ups with their day, demos, calls, caps', () => {
+    const base = {
+      id: 'x',
+      name: 'X',
+      email: null,
+      phone: null,
+      country: null,
+      status: 'open',
+      status_reason: null,
+      score: 80,
+      signals: null,
+      message_angle: null,
+      message_version: 'A',
+      audience_notes: null,
+      source: null,
+      next_step: null,
+      notes: null,
+      created_at: '2026-12-01T15:00:00Z',
+      updated_at: '2026-12-01T15:00:00Z',
+    } satisfies Partial<Creator>;
+    const data: TodayData = {
+      now: now.toISOString(),
+      replied: [],
+      due: [
+        {
+          ...base,
+          id: 'late',
+          state: 'follow_up_2',
+          first_contact_at: '2026-11-24T15:00:00Z',
+          next_follow_up_at: '2026-12-08T15:00:00Z',
+        },
+        {
+          ...base,
+          id: 'today',
+          state: 'sent',
+          first_contact_at: '2026-12-06T15:00:00Z',
+          next_follow_up_at: '2026-12-09T15:00:00Z',
+        },
+      ],
+      demosToBuild: [],
+      meetings: [],
+      sentToday: [{ channel: 'email', creator_id: 'a' }],
+      readyToSend: [],
+      queue: { to_study: 10, warming: 5, ready_to_send: 3 },
+    };
+    const board = todayBoard(data);
+    expect(board.due.map((d) => [d.id, d.day, d.overdue, d.closing])).toEqual([
+      ['late', 15, true, true],
+      ['today', 3, false, false],
+    ]);
+    expect(board.caps).toEqual([
+      { channel: 'email', label: 'Correo', sent: 1, min: 20, max: 30, level: 'under' },
+    ]);
+    expect(board.queueLow).toBe(true);
   });
 });
 

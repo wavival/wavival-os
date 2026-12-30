@@ -2,19 +2,24 @@ import { z } from 'zod';
 import {
   COLLABORATION_MODELS,
   COLLABORATION_STATUSES,
-  COMMERCIAL_STAGES,
   CONTACT_CHANNELS,
   CONTACT_DIRECTIONS,
   CREATOR_STATUSES,
   CURRENCIES,
+  DEMO_STATUSES,
+  FACES,
   LAUNCH_STATUSES,
-  LOOM_STATUSES,
+  MACHINE_STATUSES,
+  MAX_SCORE,
   MEETING_KINDS,
   MEETING_STATUSES,
+  MESSAGE_VERSIONS,
+  PIPELINE_STATES,
   PLATFORMS,
   PROJECT_PHASES,
   PROPOSAL_STATUSES,
   REVENUE_KINDS,
+  STEP_STATUSES,
 } from '@/lib/crm/domain';
 
 /**
@@ -81,17 +86,26 @@ export const creatorSchema = z.object({
     ])
     .optional()
     .transform((value) => (value ? value : null)),
-  fit_score: optionalNumber(z.number().int().min(1).max(5)),
+  score: optionalNumber(z.number().int().min(0).max(MAX_SCORE)),
+  signals: optionalText(4000),
+  message_angle: optionalText(1000),
+  message_version: z
+    .union([z.literal(''), z.enum(keys(MESSAGE_VERSIONS))])
+    .optional()
+    .transform((value) => (value ? value : null)),
   audience_notes: optionalText(4000),
   source: optionalText(200),
   notes: optionalText(4000),
+  next_step: optionalText(500),
   next_follow_up_at: optionalMoment,
 });
 export type CreatorInput = z.infer<typeof creatorSchema>;
 
-export const stageSchema = z.object({
+export const stateSchema = z.object({
   id: z.uuid(),
-  stage: z.enum(keys(COMMERCIAL_STAGES)),
+  state: z.enum(keys(PIPELINE_STATES)),
+  next_step: optionalText(500),
+  next_follow_up_at: optionalMoment,
 });
 
 export const statusSchema = z.object({
@@ -135,11 +149,45 @@ export const contactSchema = z.object({
   next_follow_up_at: optionalMoment,
 });
 
-export const loomSchema = z.object({
+export const demoSchema = z.object({
   creator_id: z.uuid(),
   url: z.url({ protocol: /^https$/ }),
-  status: z.enum(keys(LOOM_STATUSES)),
+  video_url: z
+    .union([z.literal(''), z.url({ protocol: /^https$/ })])
+    .optional()
+    .transform((value) => (value ? value : null)),
+  status: z.enum(keys(DEMO_STATUSES)),
   sent_at: optionalMoment,
+  notes: optionalText(4000),
+});
+
+export const machineSchema = z
+  .object({
+    name: requiredText(200),
+    face: z.enum(keys(FACES)),
+    creator_id: z
+      .union([z.literal(''), z.uuid()])
+      .optional()
+      .transform((value) => (value ? value : null)),
+    status: z.enum(keys(MACHINE_STATUSES)).optional().default('planning'),
+    niche: optionalText(200),
+    product: optionalText(200),
+    activation_on: optionalDate,
+    notes: optionalText(4000),
+  })
+  .refine((m) => m.face !== 'creator' || m.creator_id !== null, {
+    path: ['creator_id'],
+    message: 'Una máquina con cara de creador necesita el creador.',
+  });
+
+export const machineStepSchema = z.object({
+  id: z.uuid(),
+  machine_id: z.uuid(),
+  status: z.enum(keys(STEP_STATUSES)),
+  deliverable_url: z
+    .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+    .optional()
+    .transform((value) => (value ? value : null)),
   notes: optionalText(4000),
 });
 

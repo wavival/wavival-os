@@ -19,24 +19,24 @@ describe('creatorSchema', () => {
       name: '  Ana  ',
       email: '',
       country: 'co',
-      fit_score: '4',
+      score: '4',
       next_follow_up_at: '2026-12-10',
     });
     expect(creator).toMatchObject({
       name: 'Ana',
       email: null,
       country: 'CO',
-      fit_score: 4,
+      score: 4,
       phone: null,
     });
     expect(creator.next_follow_up_at).toBe('2026-12-10T14:00:00.000Z');
   });
 
   it('rejects a missing name, a bad email and a score out of range', () => {
-    const result = creatorSchema.safeParse({ name: '', email: 'no', fit_score: '9' });
+    const result = creatorSchema.safeParse({ name: '', email: 'no', score: '131' });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(Object.keys(fieldErrors(result.error)).sort()).toEqual(['email', 'fit_score', 'name']);
+      expect(Object.keys(fieldErrors(result.error)).sort()).toEqual(['email', 'name', 'score']);
     }
   });
 });
