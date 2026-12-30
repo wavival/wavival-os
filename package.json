@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "supabase:keys": "node scripts/supabase-keys.mjs",
     "owner:create": "node scripts/create-owner.mjs",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "prospects:import": "node scripts/import-prospects.mjs"
   },
   "dependencies": {
     "@lumina-w/w-ui": "3.9.2",
