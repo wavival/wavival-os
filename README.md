@@ -26,10 +26,11 @@ Private operating panel of wavival: the creator lifecycle, from acquisition to l
 
 ## Overview
 
-Wavival OS runs wavival's work with creators: prospects and their follow-ups,
-the CRM that turns them into creators, and each creator's launches through
-five phases (planning, warm-up, capture, webinar and sales). Only the owner
-uses it; creators never get access.
+Wavival OS runs wavival's work as Socio Invisible: the prospecting board of
+expert creators (score, messages, day 3, 7 and 14 follow-ups, demo page,
+call, proposal), the sales machine built with each face (a partner creator,
+the owner or an AI avatar) and the course methodology as that machine's
+checklist. Only the owner uses it; creators never get access.
 
 It is a single repository: a Next.js application on Supabase, with no
 separate backend.

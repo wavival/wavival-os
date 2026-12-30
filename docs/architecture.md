@@ -30,10 +30,10 @@ enters the repository.
 | Local gateway | `supabase/docker/gateway.conf`             | Serves Auth at `/auth/v1` and PostgREST at `/rest/v1`, like the hosted API        |
 | Database init | `supabase/docker/*.sql`                    | Supabase roles and JWT settings for the local Postgres                            |
 | Migrations    | `supabase/migrations/`                     | The `crm` schema and its row level security, applied by `pnpm db:migrate`         |
-| Domain        | `src/lib/crm/domain.ts`                    | Spanish labels of the CRM stages, phases and statuses                             |
+| Domain        | `src/lib/crm/domain.ts`                    | Spanish labels of the board states, faces, step statuses and the method's limits  |
 | CRM forms     | `src/lib/crm/forms.ts`                     | zod validation of every CRM form, with Spanish field errors                       |
 | CRM actions   | `src/lib/crm/actions.ts`                   | Server actions that write the CRM, each one checking the owner with both factors  |
-| CRM reads     | `src/lib/crm/queries.ts`                   | Reads of prospects, follow-ups, collaborations and dashboard rows                 |
+| CRM reads     | `src/lib/crm/queries.ts`                   | Reads of creators, the Today page, machines, collaborations and metrics rows      |
 | TRM           | `src/lib/crm/trm.ts`                       | Official TRM of a day from datos.gov.co, frozen on proposals and revenues         |
 | Metrics       | `src/lib/crm/metrics.ts`, `schedule.ts`    | Funnel, close rate, revenue totals, weekly activity and follow-up days            |
 
@@ -64,12 +64,17 @@ flowchart LR
 Postgres holds everything. Locally its data lives in the `db-data` Compose
 volume, deleted by `docker compose down -v`.
 
-The CRM lives in the `crm` schema, created by `supabase/migrations/`:
-creators with their channels, subniches and stage history, contacts, Looms,
-meetings, proposals, collaborations, launches and revenues. The stages,
-phases and rules are in [docs/domain.md](/docs/domain.md). PostgREST exposes
-`crm` next to `public` (`PGRST_DB_SCHEMAS` locally, the exposed schemas of the
-hosted project).
+The CRM lives in the `crm` schema, created by `supabase/migrations/`. Its
+board states, cadence and rules are in [docs/domain.md](/docs/domain.md).
+
+- Creators, with channels, subniches and state history; contacts (the touches
+  that schedule the follow-ups); demos; meetings; proposals.
+- Collaborations, launches and revenues, for after the first partner.
+- Machines, with the course steps as their checklist.
+- The database enforces the board with triggers, so every client (the app,
+  the importer, a future agent) gets the same board.
+- PostgREST exposes `crm` next to `public` (`PGRST_DB_SCHEMAS` locally, the
+  exposed schemas of the hosted project).
 
 Amounts are written by the server actions of `src/lib/crm/actions.ts` with
 their currency and the official TRM of their day, read from the open dataset
