@@ -224,14 +224,29 @@ describe('contacts', () => {
     expect((await creatorRow(byDay)).state).toBe('discarded');
   });
 
-  it('a reply ends the sequence and the next message starts a new one', async () => {
+  it('a reply ends the sequence; a creator put back on the board starts a new one', async () => {
     const id = await newCreator(db);
     for (const day of [0, 3, 7]) await contact(id, 'outbound', day);
     await contact(id, 'inbound', 8);
     expect(await creatorRow(id)).toMatchObject({ state: 'replied', next_follow_up_at: null });
-    await as(db, OWNER, `update crm.creators set state = 'sent' where id = $1`, [id]);
+    await as(db, OWNER, `update crm.creators set state = 'ready_to_send' where id = $1`, [id]);
     await contact(id, 'outbound', 9);
     expect(await creatorRow(id)).toMatchObject({ state: 'sent', next_follow_up_at: iso(13) });
+  });
+
+  it('continues the sequence of an imported creator from the state the board brought', async () => {
+    const id = await newCreator(db, 'Importada');
+    await as(
+      db,
+      OWNER,
+      `update crm.creators set state = 'follow_up_1', first_contact_at = timestamptz '2026-12-01 10:00-05' where id = $1`,
+      [id],
+    );
+    await contact(id, 'outbound', 7);
+    expect(await creatorRow(id)).toMatchObject({
+      state: 'follow_up_2',
+      next_follow_up_at: iso(15),
+    });
   });
 
   it('leaves the board alone once the creator replied', async () => {

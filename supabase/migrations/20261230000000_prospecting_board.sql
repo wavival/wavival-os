@@ -150,8 +150,9 @@ set search_path = ''
 as $$
 declare
   creator crm.creators%rowtype;
+  last_reply timestamptz;
   sequence_start timestamptz;
-  outbound_count integer;
+  step integer;
   next_state crm.pipeline_state;
   next_follow_up timestamptz;
 begin
@@ -176,22 +177,34 @@ begin
     return new;
   end if;
 
-  select min(c.occurred_at), count(*) into sequence_start, outbound_count
+  -- The step of the sequence comes from the board, so an imported creator
+  -- already on its second follow-up continues from there. The sequence
+  -- starts at its first recorded message, or at the first contact date the
+  -- board brought when no message is recorded.
+  step := case creator.state
+    when 'sent' then 2
+    when 'follow_up_1' then 3
+    when 'follow_up_2' then 4
+    else 1
+  end;
+  select max(i.occurred_at) into last_reply
+  from crm.contacts i where i.creator_id = new.creator_id and i.direction = 'inbound';
+  select min(c.occurred_at) into sequence_start
   from crm.contacts c
   where c.creator_id = new.creator_id
     and c.direction = 'outbound'
-    and c.occurred_at > coalesce(
-      (select max(i.occurred_at) from crm.contacts i
-       where i.creator_id = new.creator_id and i.direction = 'inbound'),
-      '-infinity'::timestamptz);
+    and c.occurred_at > coalesce(last_reply, '-infinity'::timestamptz);
+  if last_reply is null then
+    sequence_start := least(sequence_start, creator.first_contact_at, new.occurred_at);
+  end if;
 
-  if outbound_count >= 4 or new.occurred_at >= sequence_start + interval '14 days' then
+  if step >= 4 or new.occurred_at >= sequence_start + interval '14 days' then
     next_state := 'discarded';
     next_follow_up := null;
-  elsif outbound_count = 3 then
+  elsif step = 3 then
     next_state := 'follow_up_2';
     next_follow_up := sequence_start + interval '14 days';
-  elsif outbound_count = 2 then
+  elsif step = 2 then
     next_state := 'follow_up_1';
     next_follow_up := sequence_start + interval '7 days';
   else
@@ -226,15 +239,16 @@ begin
     from crm.creators cr
     where cr.status = 'open'
       and cr.state in ('sent', 'follow_up_1', 'follow_up_2')
-      and (
-        select min(c.occurred_at)
-        from crm.contacts c
-        where c.creator_id = cr.id
-          and c.direction = 'outbound'
-          and c.occurred_at > coalesce(
-            (select max(i.occurred_at) from crm.contacts i
-             where i.creator_id = cr.id and i.direction = 'inbound'),
-            '-infinity'::timestamptz)
+      and coalesce(
+        (select min(c.occurred_at)
+         from crm.contacts c
+         where c.creator_id = cr.id
+           and c.direction = 'outbound'
+           and c.occurred_at > coalesce(
+             (select max(i.occurred_at) from crm.contacts i
+              where i.creator_id = cr.id and i.direction = 'inbound'),
+             '-infinity'::timestamptz)),
+        cr.first_contact_at
       ) <= at - interval '14 days'
   )
   update crm.creators
