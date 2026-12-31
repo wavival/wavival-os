@@ -109,14 +109,18 @@ new pieces go to the library as issues, with the detail of
 
 ## Icons
 
-Present in `iconData` and enough for every screen: `logo-instagram`,
-`logo-tiktok`, `logo-whatsapp`, `logo-linkedin`, `logo-x`, `logo-facebook`,
-`envelope`, `phone`, `globe`, `rss` (podcast and newsletter), `calendar-blank`,
-`clock`, `kanban`, `table`, `chart-bar`, `chart-line-up`, `users`, `user-plus`,
-`handshake`, `rocket`, `target`, `flag`, `check-circle`, `x-circle`,
-`warning-circle`, `paper-plane-tilt`, `chat-circle`, `megaphone`, `play`,
-`list-checks`, `sign-out`, `gear`. Missing: a YouTube logo (`logo-youtube`),
-used by the channel list; `play` stands in until it exists.
+Present in `iconData` and enough for every screen:
+
+- Channels: `logo-instagram`, `logo-tiktok`, `logo-whatsapp`, `logo-linkedin`,
+  `logo-x`, `logo-facebook`, `envelope`, `phone`, `globe`, `rss`.
+- Navigation and sections: `calendar-blank`, `clock`, `kanban`, `table`,
+  `chart-bar`, `chart-line-up`, `users`, `user-plus`, `handshake`, `rocket`,
+  `target`, `flag`, `list-checks`, `sign-out`, `gear`.
+- States and actions: `check-circle`, `x-circle`, `warning-circle`,
+  `paper-plane-tilt`, `chat-circle`, `megaphone`, `play`.
+
+Missing: a YouTube logo (`logo-youtube`), used by the channel list; `play`
+stands in until it exists.
 
 ## Full catalogue
 
