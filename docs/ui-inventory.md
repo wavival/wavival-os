@@ -23,6 +23,12 @@ new pieces go to the library as issues, with the detail of
 - [Máquinas and Máquina](#máquinas-and-máquina)
 - [Métricas](#métricas)
 - [Icons](#icons)
+- [Full catalogue](#full-catalogue)
+  - [Atoms (38 exports, 29 folders)](#atoms-38-exports-29-folders)
+  - [Molecules (46 exports, 39 folders)](#molecules-46-exports-39-folders)
+  - [Organisms (47)](#organisms-47)
+  - [Templates (9)](#templates-9)
+  - [Totals](#totals)
 - [What the library needs](#what-the-library-needs)
 - [Compositions the product owns](#compositions-the-product-owns)
 
@@ -111,6 +117,161 @@ Present in `iconData` and enough for every screen: `logo-instagram`,
 `warning-circle`, `paper-plane-tilt`, `chat-circle`, `megaphone`, `play`,
 `list-checks`, `sign-out`, `gear`. Missing: a YouTube logo (`logo-youtube`),
 used by the channel list; `play` stands in until it exists.
+
+## Full catalogue
+
+Every component w-ui exports on `main` (2026-12-30), by level, and whether
+Wavival OS uses it. "Yes" names the screen or block; "No" means the OS has no
+use for it today (it serves the sites, the blog or other products). The gaps
+per level close each section.
+
+### Atoms (38 exports, 29 folders)
+
+| Component                                               | Used by the OS                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| `Avatar`                                                | Yes: creator header and lists, with initials                     |
+| `Badge`                                                 | Yes: "Día n", "cierre", score bonus, version A/B                 |
+| `StatusBadge`                                           | Yes: board state, demo, meeting, proposal and machine statuses   |
+| `Button`, `IconButton`                                  | Yes: everywhere                                                  |
+| `Chip`, `FilterChip`                                    | Yes: subniches, channels; state strip with counts                |
+| `ChoiceChip`                                            | Yes: period picker alternative                                   |
+| `Code`                                                  | Yes: import command inline                                       |
+| `Divider`                                               | Yes: timeline sections, forms                                    |
+| `Eyebrow`                                               | Yes: module title above each checklist                           |
+| `FloatingButton`                                        | No                                                               |
+| `Input`, `Textarea`, `Label`, `HelperText`, `ErrorText` | Yes: every form (through `Field` and `SchemaForm`)               |
+| `Checkbox`                                              | Yes: table selection (through `DataTable`)                       |
+| `Radio`                                                 | Yes: touch direction, version, face (needs `SchemaForm` support) |
+| `PasswordInput`                                         | Yes: sign-in (through `SignInForm`)                              |
+| `Icon`                                                  | Yes: channels, navigation, actions                               |
+| `Index`, `Numeral`                                      | Yes: step numbers in the checklist; counts                       |
+| `Kbd`                                                   | No                                                               |
+| `List`, `Marker`                                        | Yes: step descriptions, pending modules note                     |
+| `NavLink`                                               | Yes: through `Sidebar`                                           |
+| `Price`                                                 | No (`Money` covers amounts)                                      |
+| `ProgressBar`                                           | Yes: machine progress                                            |
+| `Select`                                                | Yes: state picker, filters, forms                                |
+| `Skeleton`                                              | Yes: loading rows (through `DataState`)                          |
+| `Slider`                                                | No                                                               |
+| `Spinner`                                               | Yes: through `DataState` and `Button` loading                    |
+| `StatusDot`                                             | Yes: compact state beside names in menus                         |
+| `Switch`                                                | No                                                               |
+| `Tag`                                                   | Yes: subniches as removable tags (through `TagInput`)            |
+| `Heading`, `Text`                                       | Yes: everywhere                                                  |
+| `TextLink`                                              | Yes: creator and machine links                                   |
+| `LanguageToggle`, `ThemeToggle`                         | `ThemeToggle` yes (owner menu); `LanguageToggle` no              |
+| `Tooltip`, `DisabledReason`                             | Yes: disabled actions ("Después de la llamada")                  |
+| `VisuallyHidden`                                        | Yes: accessible names                                            |
+
+Atoms the OS needs and the library lacks: `Meter` (new), `logo-youtube`
+(icon). Used and unchanged: 31 of 38 exports.
+
+### Molecules (46 exports, 39 folders)
+
+| Component                                   | Used by the OS                                             |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| `ActionBar`                                 | Yes: creator and machine header actions                    |
+| `ApprovalItem`                              | No                                                         |
+| `AvatarUpload`                              | No                                                         |
+| `Bento`                                     | No                                                         |
+| `Breadcrumbs`                               | Yes: Prospectos > creator, Máquinas > machine              |
+| `Byline`                                    | No                                                         |
+| `Card`                                      | Yes: through `SectionCard` and `RecordList`                |
+| `ArticleCard`, `ProductCard`, `ProjectCard` | No                                                         |
+| `ChipList`, `FilterBar`                     | Yes: channel and subniche chips; state strip               |
+| `CodeBlock`                                 | Yes: import dialog                                         |
+| `Composer`                                  | Later: assistant                                           |
+| `CookieConsent`, `CookiePreferences`        | No                                                         |
+| `DataState`                                 | Yes: every list                                            |
+| `DateInput`                                 | Yes: follow-up date, touch date, meeting date (needs time) |
+| `Dialog`, `ConfirmDialog`                   | Yes: touch form, discard reason, delete                    |
+| `Disclosure`, `Accordion`                   | Yes: step description (through `ProcessGuide`)             |
+| `DropdownMenu`                              | Yes: owner menu, overflow actions                          |
+| `EmptyState`                                | Yes: every list                                            |
+| `Field`                                     | Yes: forms outside `SchemaForm`                            |
+| `Figure`                                    | No                                                         |
+| `FileUpload`                                | No (import is a command)                                   |
+| `FloatingActions`                           | No                                                         |
+| `Logo`                                      | Yes: sidebar brand, sign-in                                |
+| `Marquee`                                   | No                                                         |
+| `Meta`                                      | Yes: creator header meta line                              |
+| `Money`, `MoneyInput`                       | Yes: proposals and revenues                                |
+| `Notice`                                    | Yes: cadence note, pending modules, errors                 |
+| `PageLoader`                                | Yes: route transitions                                     |
+| `Pagination`                                | Yes: board table past 50 rows                              |
+| `ProjectBrief`                              | No                                                         |
+| `Quote`                                     | Yes: the reply text in Respondieron                        |
+| `ResponsiveTabs`                            | Yes: creator page sections on a phone                      |
+| `Row`                                       | Yes: Ficha fields, channel rows                            |
+| `SearchField`                               | Yes: board search                                          |
+| `SectionCard`                               | Yes: every panel                                           |
+| `SectionHeader`, `PageIntro`                | Yes: Hoy sections ("1. Respondieron")                      |
+| `SegmentedFilter`                           | Yes: status filter, period picker                          |
+| `ShareActions`                              | No                                                         |
+| `SocialLinks`                               | No                                                         |
+| `Stat`                                      | Yes: tiles, score (needs `tone`)                           |
+| `Stepper`                                   | Yes: sign-in steps                                         |
+| `Tabs`                                      | Yes: metrics views                                         |
+| `TagInput`                                  | Yes: subniches, max three                                  |
+| `Toast`, `ToastRegion`                      | Yes: action outcomes                                       |
+
+Molecules the OS needs and the library lacks: none new. Variants: `DateInput`
+time of day, `Stat` tone. Used and unchanged: 32 of 46 exports.
+
+### Organisms (47)
+
+| Component                                                                                                                                                | Used by the OS                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Agenda`                                                                                                                                                 | Yes: Seguimientos, Llamadas de hoy, next follow-ups                           |
+| `ArticleHeader`, `AuthorCard`, `FeaturedPost`, `RelatedPosts`, `TableOfContents`, `ReadingProgress`, `Comments`, `Prose`, `MarkdownEditor`, `Newsletter` | No (publishing)                                                               |
+| `BarChart`                                                                                                                                               | Yes: funnel, versions (needs horizontal)                                      |
+| `CaseStudy`, `ContactBand`, `FaqSection`, `FeatureGrid`, `Hero`, `Pricing`, `ProcessSteps`, `ProductFeature`, `ProjectGrid`, `Statement`                 | No (marketing)                                                                |
+| `CodeVerification`                                                                                                                                       | Yes: authenticator code, recovery code (needs `length`)                       |
+| `CohortGrid`                                                                                                                                             | No                                                                            |
+| `Conversation`                                                                                                                                           | Later: assistant                                                              |
+| `DataTable`                                                                                                                                              | Yes: board, listos para enviar, response by channel                           |
+| `DetailDialog`                                                                                                                                           | Yes: quick view of a creator from Hoy                                         |
+| `FilterToolbar`                                                                                                                                          | Yes: board filters                                                            |
+| `Footer`, `Navbar`, `ModuleSearch`, `NotFound`                                                                                                           | `NotFound` yes; the rest no (`AppShell` and `Sidebar`)                        |
+| `Form`                                                                                                                                                   | Yes: forms outside `SchemaForm`                                               |
+| `Invitation`, `SignUpForm`, `SocialSignIn`, `PasswordRecovery`                                                                                           | No (single owner, no sign-up or reset)                                        |
+| `LineChart`, `Sparkline`                                                                                                                                 | Yes: weekly activity; sparkline in tiles                                      |
+| `NotificationList`                                                                                                                                       | No                                                                            |
+| `PageHeader`                                                                                                                                             | Yes: every page                                                               |
+| `ProcessGuide`                                                                                                                                           | Yes: machine checklist (needs statuses, link, actions)                        |
+| `RecordList`                                                                                                                                             | Yes: Respondieron, demos, machine cards                                       |
+| `SchemaForm`                                                                                                                                             | Yes: creator, touch, demo, meeting, proposal, machine (needs radio, datetime) |
+| `Sidebar`                                                                                                                                                | Yes: navigation (needs badge tone)                                            |
+| `SignInForm`, `TwoFactorSetup`                                                                                                                           | Yes: `/entrar`, `/entrar/autenticador`                                        |
+| `StageBoard`                                                                                                                                             | Yes: optional kanban of the board                                             |
+| `StatGrid`                                                                                                                                               | Yes: Hoy strip, Métricas tiles, machine header                                |
+| `Timeline`                                                                                                                                               | Yes: creator timeline                                                         |
+
+Organisms the OS needs and the library lacks: none new. Variants: `ProcessGuide`,
+`SchemaForm`, `BarChart`, `Sidebar`, `CodeVerification`. Used and unchanged:
+15 of 47.
+
+### Templates (9)
+
+| Template                                                 | Used by the OS                                  |
+| -------------------------------------------------------- | ----------------------------------------------- |
+| `AppShell`                                               | Yes: every signed-in page                       |
+| `AuthPanel`                                              | Yes: `/entrar*`                                 |
+| `DashboardPage`                                          | Yes: Hoy, Métricas, Máquina                     |
+| `ListDetailPage`                                         | Yes: Prospectos with the detail beside the list |
+| `ModulePage`                                             | Yes: Prospecto, Máquinas                        |
+| `ArticlePage`, `LegalPage`, `ListingPage`, `ProfilePage` | No                                              |
+
+Templates the OS needs and the library lacks: none.
+
+### Totals
+
+| Level     | In w-ui | Used as is | Used with a variant | New for the OS |
+| --------- | ------- | ---------- | ------------------- | -------------- |
+| Atoms     | 38      | 31         | 0                   | 1 (+1 icon)    |
+| Molecules | 46      | 30         | 2                   | 0              |
+| Organisms | 47      | 10         | 5                   | 0              |
+| Templates | 9       | 5          | 0                   | 0              |
 
 ## What the library needs
 
